@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Tilakwadi Gate · BGM</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0f0e; --green:#39ff6a; --yellow:#ffd93d;
+    --red:#ff4444; --dim:#2a2e2b; --muted:#5a6360;
+    --text:#e8ede9; --sub:#8a9490;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+
+  .header{width:100%;padding:20px 20px 0;display:flex;justify-content:space-between;align-items:flex-start}
+  .location{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+  .gate-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;line-height:1;margin-top:2px}
+  .tagline{font-size:11px;color:var(--sub);margin-top:4px}
+
+  .signal-wrap{width:100%;padding:28px 20px 16px;display:flex;flex-direction:column;align-items:center}
+  .signal-ring{width:190px;height:190px;border-radius:50%;border:3px solid var(--dim);
+    display:flex;align-items:center;justify-content:center;transition:border-color .5s,box-shadow .5s}
+  .signal-ring.green{border-color:var(--green);box-shadow:0 0 60px rgba(57,255,106,.2),inset 0 0 40px rgba(57,255,106,.05)}
+  .signal-ring.yellow{border-color:var(--yellow);box-shadow:0 0 60px rgba(255,217,61,.2),inset 0 0 40px rgba(255,217,61,.05)}
+  .signal-ring.red{border-color:var(--red);animation:redpulse 1.5s infinite}
+  @keyframes redpulse{0%,100%{box-shadow:0 0 60px rgba(255,68,68,.3)}50%{box-shadow:0 0 100px rgba(255,68,68,.55)}}
+  .signal-inner{text-align:center}
+  .signal-emoji{font-size:52px;line-height:1;margin-bottom:6px;display:block}
+  .signal-word{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:4px;color:var(--muted)}
+  .signal-word.green{color:var(--green)}.signal-word.yellow{color:var(--yellow)}.signal-word.red{color:var(--red)}
+  .signal-sub{font-size:12px;color:var(--sub);margin-top:14px;text-align:center;line-height:1.6;
+    min-height:36px;max-width:280px;padding:0 10px}
+
+  .check-wrap{width:100%;padding:4px 20px 14px}
+  .check-btn{width:100%;background:var(--green);border:none;color:#000;
+    font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;
+    padding:18px;border-radius:12px;cursor:pointer;
+    box-shadow:0 4px 20px rgba(57,255,106,.2);transition:transform .15s}
+  .check-btn:active{transform:scale(0.97)}
+
+  .gate-bar{width:calc(100% - 40px);background:#131714;border:1px solid var(--dim);
+    border-radius:10px;padding:14px 16px;margin:0 20px 12px;
+    display:flex;justify-content:space-between;align-items:center}
+  .bar-label{font-size:10px;color:var(--sub);letter-spacing:1px}
+  .bar-val{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px}
+
+  .section{width:100%;padding:0 20px;margin-bottom:16px}
+  .section-title{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+  .train-list{display:flex;flex-direction:column;gap:8px}
+  .train-card{background:#131714;border:1px solid var(--dim);border-radius:10px;padding:12px 14px;
+    display:flex;justify-content:space-between;align-items:center}
+  .train-card.imminent{border-color:rgba(255,68,68,.4)}.train-card.soon{border-color:rgba(255,217,61,.3)}
+  .train-num{font-size:13px;font-weight:500;color:var(--text)}
+  .train-name{font-size:10px;color:var(--sub);margin-top:2px}
+  .train-time{font-family:'Bebas Neue',sans-serif;font-size:18px;text-align:right}
+  .badge{font-size:9px;padding:2px 7px;border-radius:3px;display:inline-block;
+    letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+  .badge-arr{background:rgba(57,255,106,.1);color:var(--green)}
+  .badge-dep{background:rgba(255,217,61,.1);color:var(--yellow)}
+  .badge-near{background:rgba(255,68,68,.15);color:var(--red)}
+
+  .feedback-section{width:100%;padding:0 20px;margin-bottom:24px;display:none}
+  .feedback-label{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+  .feedback-q{font-size:13px;color:var(--text);margin-bottom:12px;line-height:1.5}
+  .fb-row{display:flex;gap:10px}
+  .fb-btn{flex:1;padding:14px;border-radius:10px;border:1px solid var(--dim);background:#131714;
+    color:var(--sub);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+    cursor:pointer;text-align:center;transition:all .2s}
+  .fb-btn.tapped-open{background:rgba(57,255,106,.1);border-color:var(--green);color:var(--green)}
+  .fb-btn.tapped-closed{background:rgba(255,68,68,.1);border-color:var(--red);color:var(--red)}
+  .fb-msg{text-align:center;font-size:12px;padding:10px;display:none;color:var(--sub);line-height:1.6}
+
+  .bottom-bar{width:100%;padding:14px 20px;margin-top:auto;
+    display:flex;justify-content:center;align-items:center;border-top:1px solid var(--dim)}
+  .last-check{font-size:10px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="location">Belagavi · Karnataka</div>
+    <div class="gate-name">TILAKWADI 1ST GATE</div>
+    <div class="tagline">Live gate status · Schedule based</div>
+  </div>
+</div>
+
+<div class="signal-wrap">
+  <div class="signal-ring" id="signalRing">
+    <div class="signal-inner">
+      <span class="signal-emoji" id="signalEmoji">🚦</span>
+      <div class="signal-word" id="signalWord">TAP CHECK</div>
+    </div>
+  </div>
+  <div class="signal-sub" id="signalSub">Press the button below to check gate status.</div>
+</div>
+
+<div class="check-wrap">
+  <button class="check-btn" onclick="runCheck()">CHECK GATE NOW</button>
+</div>
+
+<div class="gate-bar">
+  <div>
+    <div class="bar-label">Next gate event</div>
+    <div class="bar-val" id="nextEvent" style="color:var(--sub)">—</div>
+  </div>
+  <div style="text-align:right">
+    <div class="bar-label">Train · Type</div>
+    <div class="bar-val" id="nextTrain" style="color:var(--sub);font-size:12px">—</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Upcoming trains at BGM</div>
+  <div class="train-list" id="trainList">
+    <div style="color:var(--muted);font-size:12px;padding:10px 0">Tap CHECK GATE NOW to load.</div>
+  </div>
+</div>
+
+<div class="feedback-section" id="feedbackSection">
+  <div class="feedback-label">Help improve this app</div>
+  <div class="feedback-q">When you arrived at the gate just now, was it open or closed?</div>
+  <div class="fb-row" id="fbRow">
+    <button class="fb-btn" id="btnOpen"   onclick="logFeedback('open')">🟢 Was OPEN</button>
+    <button class="fb-btn" id="btnClosed" onclick="logFeedback('closed')">🔴 Was CLOSED</button>
+  </div>
+  <div class="fb-msg" id="fbMsg"></div>
+</div>
+
+<div class="bottom-bar">
+  <div class="last-check" id="lastCheck">Not checked yet</div>
+</div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  STEP 1: Replace this with your Apps Script URL
+//  (See setup guide — paste and save. That's it.)
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzObBbiuxGacGJF_97etPjdcSmZdSRF5nLCgOjVykPc3MxBW5STRpSrQDmH50Ed426J/exec';
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+const GATE_IMMINENT_MIN = 4;
+const GATE_WARN_MIN     = 8;
+
+const BGM_TRAINS = [
+  { num:'12629', name:'Karnataka SK Express',    arr:'00:25', dep:'00:30' },
+  { num:'22685', name:'YPR-CDG SK Express',      arr:'00:25', dep:'00:30' },
+  { num:'12780', name:'Goa Express',             arr:'00:50', dep:'01:00' },
+  { num:'19667', name:'Palace Queen Humsafar',   arr:'01:58', dep:'02:00' },
+  { num:'22497', name:'SGNR-TPJ Humsafar',       arr:'02:54', dep:'02:56' },
+  { num:'17325', name:'Vishwamanava Express',     arr:null,    dep:'05:05' },
+  { num:'16541', name:'YPR-Pandharpur Express',  arr:'05:10', dep:'05:15' },
+  { num:'11097', name:'Poorna Express',           arr:'06:10', dep:'06:15' },
+  { num:'20653', name:'SBC-BGM SF Express',       arr:'07:20', dep:null   },
+  { num:'20669', name:'UBL-Pune Vande Bharat',   arr:'06:55', dep:'07:00' },
+  { num:'12781', name:'MYS-NZM Swarna Jayanti',  arr:'07:10', dep:'07:15' },
+  { num:'17318', name:'Dadar-Hubballi Express',  arr:'08:00', dep:'08:05' },
+  { num:'16589', name:'Rani Chennamma Express',  arr:'08:35', dep:'08:40' },
+  { num:'11005', name:'Dadar-Puducherry Exp',    arr:'09:00', dep:'09:05' },
+  { num:'11021', name:'Dadar-Tirunelveli Exp',   arr:'09:00', dep:'09:05' },
+  { num:'11035', name:'Dadar-Mysuru Sharavati',  arr:'09:00', dep:'09:05' },
+  { num:'16532', name:'SBC-Ajmer Garib Nawaz',   arr:'09:35', dep:'09:40' },
+  { num:'16210', name:'Mysuru-Ajmer Express',    arr:'09:35', dep:'09:40' },
+  { num:'16506', name:'SBC-Gandhidham Express',  arr:'09:35', dep:'09:40' },
+  { num:'16534', name:'SBC-Jodhpur Exp (GNT)',   arr:'09:35', dep:'09:40' },
+  { num:'16508', name:'SBC-Jodhpur Exp (DVG)',   arr:'09:35', dep:'09:40' },
+  { num:'16531', name:'Ajmer-SBC Garib Nawaz',   arr:'10:25', dep:'10:30' },
+  { num:'16209', name:'Ajmer-Mysuru Express',    arr:'10:25', dep:'10:30' },
+  { num:'16505', name:'Gandhidham-SBC Express',  arr:'10:25', dep:'10:30' },
+  { num:'16533', name:'Jodhpur-SBC Exp (GNT)',   arr:'10:25', dep:'10:30' },
+  { num:'16507', name:'Jodhpur-SBC Exp (DVG)',   arr:'10:25', dep:'10:30' },
+  { num:'17415', name:'Haripriya Express',        arr:'11:25', dep:'11:30' },
+  { num:'11098', name:'Poorna Express (return)', arr:'14:05', dep:'14:10' },
+  { num:'12782', name:'NZM-MYS Swarna Jayanti',  arr:'14:25', dep:'14:30' },
+  { num:'17416', name:'Haripriya Express (ret)', arr:'15:40', dep:'15:45' },
+  { num:'11006', name:'Puducherry-Dadar Exp',    arr:'17:35', dep:'17:40' },
+  { num:'11022', name:'Tirunelveli-Dadar Exp',   arr:'17:35', dep:'17:40' },
+  { num:'11036', name:'Mysuru-Dadar Sharavati',  arr:'17:35', dep:'17:40' },
+  { num:'17317', name:'Hubballi-Dadar Express',  arr:'18:10', dep:'18:15' },
+  { num:'16590', name:'Rani Chennamma (ret)',    arr:'18:30', dep:'18:35' },
+  { num:'16542', name:'Pandharpur-YPR Express',  arr:'18:50', dep:'18:55' },
+  { num:'12630', name:'Karnataka SK Exp (ret)',  arr:'18:50', dep:'18:55' },
+  { num:'22686', name:'CDG-YPR SK Express',      arr:'18:50', dep:'18:55' },
+  { num:'12779', name:'Goa Express (return)',    arr:'19:30', dep:'19:40' },
+  { num:'20670', name:'Pune-UBL Vande Bharat',   arr:'20:15', dep:'20:20' },
+  { num:'20654', name:'BGM-SBC SF Express',       arr:null,    dep:'21:00' },
+  { num:'19668', name:'Palace Queen Humsafar R', arr:'23:00', dep:'23:02' },
+  { num:'22498', name:'TPJ-SGNR Humsafar',       arr:'23:00', dep:'23:02' },
+  { num:'17326', name:'Vishwamanava Exp (ret)',  arr:'21:30', dep:null   },
+];
+
+let lastResult   = null;
+let feedbackDone = false;
+
+function toMins(t) {
+  if (!t) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function getUpcomingTrains(nowMins) {
+  const out = [];
+  for (const t of BGM_TRAINS) {
+    for (const [time, kind] of [[t.arr,'ARR'],[t.dep,'DEP']]) {
+      if (!time) continue;
+      const diff = toMins(time) - nowMins;
+      if (diff >= -5 && diff <= 120)
+        out.push({ ...t, eventLabel: time, eventKind: kind, diffMins: diff });
+    }
+  }
+  return out.sort((a,b) => a.diffMins - b.diffMins).slice(0,8);
+}
+
+function runCheck() {
+  feedbackDone = false;
+  const now     = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const trains  = getUpcomingTrains(nowMins);
+  const imminent = trains.filter(t => t.diffMins >= -3 && t.diffMins <= GATE_IMMINENT_MIN);
+  const soon     = trains.filter(t => t.diffMins > GATE_IMMINENT_MIN && t.diffMins <= GATE_WARN_MIN);
+
+  let status, emoji, word, msg;
+  if (imminent.length) {
+    const t = imminent[0];
+    status='red'; emoji='🔴'; word='CLOSED';
+    msg=`${t.name} at BGM in ~${Math.max(0,t.diffMins)} min. Gate likely CLOSED — take alternate route.`;
+  } else if (soon.length) {
+    const t = soon[0];
+    status='yellow'; emoji='🟡'; word='CAUTION';
+    msg=`${t.name} due in ~${t.diffMins} min. Cross quickly or use alternate route.`;
+  } else if (trains.length) {
+    const t = trains[0];
+    status='green'; emoji='🟢'; word='OPEN';
+    msg=`Gate clear. Next train (${t.num}) at BGM in ${t.diffMins} min.`;
+  } else {
+    status='green'; emoji='🟢'; word='OPEN';
+    msg='No trains at BGM for the next 2 hours.';
+  }
+
+  setSignal(status, emoji, word, msg);
+  renderTrains(trains);
+
+  const next = trains[0];
+  if (next) {
+    const ne = document.getElementById('nextEvent');
+    ne.textContent = next.diffMins <= 0 ? 'Passing now' : `In ${next.diffMins} min`;
+    ne.style.color = next.diffMins <= GATE_IMMINENT_MIN ? 'var(--red)'
+                   : next.diffMins <= GATE_WARN_MIN     ? 'var(--yellow)' : 'var(--green)';
+    document.getElementById('nextTrain').textContent = `${next.num} · ${next.eventKind}`;
+  }
+
+  lastResult = { status, nextTrain: next?.num||'?', nextMins: next?.diffMins??'?' };
+  document.getElementById('lastCheck').textContent =
+    `Checked ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true})}`;
+
+  const fs = document.getElementById('feedbackSection');
+  fs.style.display = 'block';
+  document.getElementById('fbRow').style.display = 'flex';
+  document.getElementById('btnOpen').className   = 'fb-btn';
+  document.getElementById('btnClosed').className = 'fb-btn';
+  document.getElementById('btnOpen').style.opacity   = '1';
+  document.getElementById('btnClosed').style.opacity = '1';
+  const fm = document.getElementById('fbMsg');
+  fm.style.display = 'none'; fm.textContent = '';
+}
+
+function setSignal(status, emoji, word, message) {
+  document.getElementById('signalRing').className = 'signal-ring ' + status;
+  const w = document.getElementById('signalWord');
+  w.className = 'signal-word ' + status;
+  document.getElementById('signalEmoji').textContent = emoji;
+  w.textContent = word;
+  document.getElementById('signalSub').textContent = message;
+}
+
+function renderTrains(trains) {
+  const list = document.getElementById('trainList');
+  if (!trains.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:10px 0">No trains in next 2 hours.</div>';
+    return;
+  }
+  list.innerHTML = trains.map(t => {
+    const isImminent = t.diffMins <= GATE_IMMINENT_MIN;
+    const isSoon     = t.diffMins > GATE_IMMINENT_MIN && t.diffMins <= GATE_WARN_MIN;
+    const tColor     = isImminent ? 'var(--red)' : isSoon ? 'var(--yellow)' : 'var(--sub)';
+    const badgeClass = isImminent ? 'badge-near' : t.eventKind==='ARR' ? 'badge-arr' : 'badge-dep';
+    const badgeText  = isImminent ? '⚠ NEAR' : t.eventKind;
+    const diff       = t.diffMins <= 0 ? 'now' : `${t.diffMins}m`;
+    return `
+      <div class="train-card ${isImminent?'imminent':isSoon?'soon':''}">
+        <div>
+          <div class="train-num">${t.num}</div>
+          <div class="train-name">${t.name}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="train-time" style="color:${tColor}">${t.eventLabel}
+            <span style="font-size:11px;color:var(--muted)">(${diff})</span>
+          </div>
+          <span class="badge ${badgeClass}">${badgeText}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function logFeedback(actual) {
+  if (feedbackDone || !lastResult) return;
+  feedbackDone = true;
+
+  document.getElementById(actual==='open' ? 'btnOpen' : 'btnClosed').className =
+    'fb-btn ' + (actual==='open' ? 'tapped-open' : 'tapped-closed');
+  document.getElementById(actual==='open' ? 'btnClosed' : 'btnOpen').style.opacity = '0.3';
+
+  const fm = document.getElementById('fbMsg');
+  fm.style.display = 'block';
+  fm.style.color   = 'var(--green)';
+  fm.textContent   = '✓ Thanks for reporting!';
+
+  if (SHEET_URL === 'YOUR_APPS_SCRIPT_URL_HERE') return;
+
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        timestamp:  new Date().toISOString(),
+        prediction: lastResult.status,  // green / yellow / red
+        actual,                          // open / closed
+        nextTrain:  lastResult.nextTrain,
+        nextMins:   lastResult.nextMins
+      })
+    });
+  } catch { /* silent — user already saw thank you */ }
+}
+</script>
+</body>
+</html>
